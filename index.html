@@ -608,6 +608,16 @@
             transform: translateY(-2px);
         }
 
+        .eye-icon {
+            position: absolute;
+            right: 10px;
+            top: 38px;
+            cursor: pointer;
+            font-size: 18px;
+            user-select: none;
+        }
+
+
         @media (max-width: 768px) {
             h1 {
                 font-size: 32px;
@@ -727,10 +737,14 @@
                     <label>Username</label>
                     <input type="text" id="username" placeholder="e.g., admin" required>
                 </div>
-                <div class="form-group">
+               <div class="form-group" style="position: relative;">
                     <label>Password</label>
                     <input type="password" id="password" placeholder="e.g., yourpassword" required>
+
+                    <!-- Eye Icon -->
+                    <span id="togglePassword" class="eye-icon">👁️</span>
                 </div>
+
                 <div class="modal-actions">
                     <button type="button" class="btn-modal cancel" onclick="closeModal()">Cancel</button>
                     <button type="submit" class="btn-modal save">Save</button>
@@ -933,6 +947,17 @@
 
         // Load cashdros on page load
         loadCashdros();
+
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            const password = document.getElementById("password");
+            if (password.type === "password") {
+                password.type = "text";
+                this.textContent = "🙈"; // Hide icon
+            } else {
+                password.type = "password";
+                this.textContent = "👁️"; // Show icon
+            }
+        });
     </script>
 </body>
 </html>
