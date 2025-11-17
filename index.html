@@ -640,13 +640,13 @@
             <p class="subtitle">Modern Payment Terminal Interface</p>
         </header>
 
-        <div class="add-button-container" id="addNewTable">
-            <button class="btn-add" onclick="openAddModal()">+ Add New Table</button>
+        <div class="add-button-container" id="addNewCashdro">
+            <button class="btn-add" onclick="openAddModal()">+ Add New Cashdro</button>
         </div>
 
         <div id="emptyMessage" class="empty-message" style="display: none;">
-            <h2>No Tables Available</h2>
-            <p>Click "Add New Table" to create your first table</p>
+            <h2>No Cashdros Available</h2>
+            <p>Click "Add New Cashdro" to create your first cashdro</p>
         </div>
 
         <div class="grid" id="cards"></div>
@@ -709,15 +709,15 @@
     </div>
 
     <!-- Add/Edit Modal -->
-    <div class="modal" id="tableModal">
+    <div class="modal" id="cashdroModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="modalTitle">Add New Table</h2>
+                <h2 id="modalTitle">Add New Cashdro</h2>
             </div>
-            <form id="tableForm">
+            <form id="cashdroForm">
                 <div class="form-group">
-                    <label>Table Name</label>
-                    <input type="text" id="tableName" placeholder="e.g., Table One" required>
+                    <label>Cashdro Name</label>
+                    <input type="text" id="cashdroName" placeholder="e.g., Cashdro One" required>
                 </div>
                 <div class="form-group">
                     <label>IP Address</label>
@@ -726,6 +726,10 @@
                 <div class="form-group">
                     <label>Username</label>
                     <input type="text" id="username" placeholder="e.g., admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="e.g., yourpassword" required>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-modal cancel" onclick="closeModal()">Cancel</button>
@@ -742,37 +746,37 @@
         let currentValue = '0.01';
         let editingId = null;
 
-        // Load tables from localStorage on page load
-        function loadTables() {
-            const tables = JSON.parse(localStorage.getItem('tables') || '[]');
+        // Load cashdros from localStorage on page load
+        function loadCashdros() {
+            const cashdros = JSON.parse(localStorage.getItem('cashdros') || '[]');
             const cardsContainer = document.getElementById('cards');
             const emptyMessage = document.getElementById('emptyMessage');
             
             cardsContainer.innerHTML = '';
             
-            if (tables.length === 0) {
+            if (cashdros.length === 0) {
                 emptyMessage.style.display = 'block';
                 cardsContainer.style.display = 'none';
             } else {
                 emptyMessage.style.display = 'none';
                 cardsContainer.style.display = 'grid';
                 
-                tables.forEach(table => {
+                cashdros.forEach(cashdro => {
                     const card = document.createElement('div');
                     card.className = 'card';
                     card.innerHTML = `
                         <div class="card-actions">
-                            <button class="btn-icon" onclick="editTable('${table.id}')">✎</button>
-                            <button class="btn-icon delete" onclick="deleteTable('${table.id}')">🗑</button>
+                            <button class="btn-icon" onclick="editCashdro('${cashdro.id}')">✎</button>
+                            <button class="btn-icon delete" onclick="deleteCashdro('${cashdro.id}')">🗑</button>
                         </div>
-                        <h3><span class="status-indicator"></span>${table.name}</h3>
+                        <h3><span class="status-indicator"></span>${cashdro.name}</h3>
                         <div class="info-row">
                             <span class="info-label">IP Address</span>
-                            <span class="info-value">${table.ip}</span>
+                            <span class="info-value">${cashdro.ip}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Username</span>
-                            <span class="info-value">${table.username}</span>
+                            <span class="info-value">${cashdro.username}</span>
                         </div>
                         <button class="btn primary" onclick="showDialPad()">Send Test Receipt</button>
                     `;
@@ -784,76 +788,79 @@
         // Open add modal
         function openAddModal() {
             editingId = null;
-            document.getElementById('modalTitle').textContent = 'Add New Table';
-            document.getElementById('tableForm').reset();
-            document.getElementById('tableModal').classList.add('active');
+            document.getElementById('modalTitle').textContent = 'Add New Cashdro';
+            document.getElementById('cashdroForm').reset();
+            document.getElementById('cashdroModal').classList.add('active');
         }
 
-        // Edit table
-        function editTable(id) {
+        // Edit cashdro
+        function editCashdro(id) {
             editingId = id;
-            const tables = JSON.parse(localStorage.getItem('tables') || '[]');
-            const table = tables.find(t => t.id === id);
+            const cashdros = JSON.parse(localStorage.getItem('cashdros') || '[]');
+            const cashdro = cashdros.find(t => t.id === id);
             
-            if (table) {
-                document.getElementById('modalTitle').textContent = 'Edit Table';
-                document.getElementById('tableName').value = table.name;
-                document.getElementById('ipAddress').value = table.ip;
-                document.getElementById('username').value = table.username;
-                document.getElementById('tableModal').classList.add('active');
+            if (cashdro) {
+                document.getElementById('modalTitle').textContent = 'Edit Cashdro';
+                document.getElementById('cashdroName').value = cashdro.name;
+                document.getElementById('ipAddress').value = cashdro.ip;
+                document.getElementById('username').value = cashdro.username;
+                document.getElementById('password').value = cashdro.password;
+                document.getElementById('cashdroModal').classList.add('active');
             }
         }
 
-        // Delete table
-        function deleteTable(id) {
-            if (confirm('Are you sure you want to delete this table?')) {
-                let tables = JSON.parse(localStorage.getItem('tables') || '[]');
-                tables = tables.filter(t => t.id !== id);
-                localStorage.setItem('tables', JSON.stringify(tables));
-                loadTables();
+        // Delete cashdro
+        function deleteCashdro(id) {
+            if (confirm('Are you sure you want to delete this cashdro?')) {
+                let cashdros = JSON.parse(localStorage.getItem('cashdros') || '[]');
+                cashdros = cashdros.filter(t => t.id !== id);
+                localStorage.setItem('cashdros', JSON.stringify(cashdros));
+                loadCashdros();
             }
         }
 
         // Close modal
         function closeModal() {
-            document.getElementById('tableModal').classList.remove('active');
+            document.getElementById('cashdroModal').classList.remove('active');
             editingId = null;
         }
 
         // Handle form submission
-        document.getElementById('tableForm').addEventListener('submit', function(e) {
+        document.getElementById('cashdroForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const name = document.getElementById('tableName').value;
+            const name = document.getElementById('cashdroName').value;
             const ip = document.getElementById('ipAddress').value;
             const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
             
-            let tables = JSON.parse(localStorage.getItem('tables') || '[]');
+            let cashdros = JSON.parse(localStorage.getItem('cashdros') || '[]');
             
             if (editingId) {
-                // Update existing table
-                const index = tables.findIndex(t => t.id === editingId);
+                // Update existing cashdro
+                const index = cashdros.findIndex(t => t.id === editingId);
                 if (index !== -1) {
-                    tables[index] = { id: editingId, name, ip, username };
+                    cashdros[index] = { id: editingId, name, ip, username , password};
                 }
             } else {
-                // Add new table
-                const newTable = {
+                // Add new cashdro
+                const newCashdro = {
                     id: Date.now().toString(),
                     name,
                     ip,
-                    username
+                    username,
+                    password
                 };
-                tables.push(newTable);
+                cashdros.push(newCashdro);
             }
             
-            localStorage.setItem('tables', JSON.stringify(tables));
+            localStorage.setItem('cashdros', JSON.stringify(cashdros));
             closeModal();
-            loadTables();
+            loadCashdros();
         });
 
         // Close modal when clicking outside
-        document.getElementById('tableModal').addEventListener('click', function(e) {
+        document.getElementById('cashdroModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeModal();
             }
@@ -861,13 +868,13 @@
 
         function showDialPad() {
             document.getElementById('dialPad').style.display = 'block';
-            document.getElementById('addNewTable').style.display = 'none';
+            document.getElementById('addNewCashdro').style.display = 'none';
             document.getElementById('cards').style.display = 'none';
             document.getElementById('transactionStatus').style.display = 'none';
         }
 
         function goBack() {
-            document.getElementById('addNewTable').style.display = 'block';
+            document.getElementById('addNewCashdro').style.display = 'block';
             document.getElementById('dialPad').style.display = 'none';
             document.getElementById('cards').style.display = 'grid';
             document.getElementById('transactionStatus').style.display = 'none';
@@ -924,8 +931,8 @@
             updateDisplay('0.01');
         });
 
-        // Load tables on page load
-        loadTables();
+        // Load cashdros on page load
+        loadCashdros();
     </script>
 </body>
 </html>
